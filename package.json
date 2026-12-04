@@ -1,0 +1,51 @@
+{
+  "name": "@brotskyllc/prisma-request-profiler",
+  "version": "0.1.0",
+  "description": "Per-request Prisma query counts and timings for GraphQL Yoga, carried to the browser in response extensions and shown as a waterfall: find N+1s and slow queries per operation.",
+  "license": "MIT",
+  "author": "Brotsky, LLC",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./prisma": "./src/prisma/index.ts",
+    "./pg": "./src/pg/index.ts",
+    "./yoga": "./src/yoga/index.ts",
+    "./apollo": "./src/apollo/index.ts",
+    "./ui": "./src/ui/index.ts"
+  },
+  "files": ["src", "patches", "README.md", "LICENSE"],
+  "keywords": ["prisma", "graphql", "graphql-yoga", "apollo", "n+1", "profiler", "debug", "performance"],
+  "scripts": {
+    "test": "bun test test",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@apollo/client": ">=3.8",
+    "@opentelemetry/api": "^1.9.0",
+    "@prisma/client": ">=6",
+    "graphql": "^16.0.0",
+    "graphql-yoga": "^5.0.0",
+    "react": ">=18",
+    "recharts": ">=2"
+  },
+  "peerDependenciesMeta": {
+    "@apollo/client": { "optional": true },
+    "@opentelemetry/api": { "optional": true },
+    "graphql-yoga": { "optional": true },
+    "react": { "optional": true },
+    "recharts": { "optional": true }
+  },
+  "devDependencies": {
+    "@apollo/client": "^4.2.9",
+    "@opentelemetry/api": "1.9.1",
+    "@prisma/client": "7.9.0",
+    "@types/bun": "^1.2.0",
+    "@types/react": "^19.0.0",
+    "graphql": "^16.12.0",
+    "graphql-yoga": "^5.24.6",
+    "react": "^19.2.5",
+    "recharts": "^3.8.1",
+    "rxjs": "^7.8.2",
+    "typescript": "^5.9.0"
+  }
+}

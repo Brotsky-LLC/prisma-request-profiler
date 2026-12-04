@@ -1,0 +1,108 @@
+diff --git a/node_modules/prisma-extension-soft-delete/.bun-tag-28eb7133f23af3 b/.bun-tag-28eb7133f23af3
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/dist/esm/lib/createSoftDeleteExtension.js b/dist/esm/lib/createSoftDeleteExtension.js
+index 58a7258e5763596cf49cd69e5a090c262883aff0..e7b643ff94d8846dce3f436d1e980362f924c642 100644
+--- a/dist/esm/lib/createSoftDeleteExtension.js
++++ b/dist/esm/lib/createSoftDeleteExtension.js
+@@ -75,7 +75,19 @@ export function createSoftDeleteExtension({ models, defaultConfig = {
+                             const operationChanged = params.operation !== initialParams.operation;
++                            const operationClient =
++                                globalThis.__lvGetActiveSoftDeleteTransactionClient?.() ?? client;
+                             const result = operationChanged
+                                 ? // @ts-expect-error - we don't know what the client is
+-                                    await client[model[0].toLowerCase() + model.slice(1)][params.operation](params.args)
++                                    await operationClient[model[0].toLowerCase() + model.slice(1)][params.operation]({
++                                        ...(params.args ?? {}),
++                                        // (bun patch): stamp re-issued operation rewrites with a string
++                                // marker at the args root so the outermost query-stats extension can
++                                // pair the re-entrant call with the operation it rewrites (Prisma 7
++                                // strips AsyncLocalStorage context and symbol keys between extension
++                                // callbacks, so this echo is the only reliable re-entrancy signal).
++                                // The query-stats extension deletes the key at its first hop, before
++                                // any downstream extension or the query engine can see it.
++                                        __queryStatsSoftDeleteRewriteOf: initialParams.operation,
++                                    })
+                                 : await params.query(params.args);
+                             const modifyResult = (_b = modifyResultByModel[params.model || ""]) === null || _b === void 0 ? void 0 : _b[params.operation];
+                             if (!modifyResult)
+diff --git a/dist/esm/lib/helpers/createParams.js b/dist/esm/lib/helpers/createParams.js
+index 55355dd3d601897f707e57aed4e2b4aa0e4dcc4a..12d9f4b1d01e682b762daf278a6807f0d2706bbc 100644
+--- a/dist/esm/lib/helpers/createParams.js
++++ b/dist/esm/lib/helpers/createParams.js
+@@ -1,8 +1,20 @@
+-import { Prisma } from "@prisma/client";
++import { createRequire } from "node:module";
+ import { addDeletedToSelect } from "../utils/nestedReads";
++// (bun patch): the `prisma-client` generator no longer exposes
++// `Prisma.dmmf` on @prisma/client, so read the DMMF compat shim written by
++// this repo's `dmmfCompat` Prisma generator instead. See
++// scripts/prisma/generate-dmmf-compat.ts.
++const require = createRequire(import.meta.url);
++let dmmf;
++try {
++    dmmf = require("../../../../../.prisma/dmmf-compat.json");
++}
++catch (err) {
++    throw new Error("Prisma DMMF compat shim not found; run `bun prisma:sync` (or `bun prisma:generate`) first.");
++}
+ const uniqueFieldsByModel = {};
+ const uniqueIndexFieldsByModel = {};
+-Prisma.dmmf.datamodel.models.forEach((model) => {
++dmmf.datamodel.models.forEach((model) => {
+     // add unique fields derived from indexes
+     const uniqueIndexFields = [];
+     model.uniqueFields.forEach((field) => {
+diff --git a/dist/lib/createSoftDeleteExtension.js b/dist/lib/createSoftDeleteExtension.js
+index 477d44f5f0cc0e6f2f19723a87cec74b1a3a8477..8b338af5caf73a93b90f35e0f3839953c8291392 100644
+--- a/dist/lib/createSoftDeleteExtension.js
++++ b/dist/lib/createSoftDeleteExtension.js
+@@ -78,7 +78,19 @@ function createSoftDeleteExtension({ models, defaultConfig = {
+                             const operationChanged = params.operation !== initialParams.operation;
++                            const operationClient =
++                                globalThis.__lvGetActiveSoftDeleteTransactionClient?.() ?? client;
+                             const result = operationChanged
+                                 ? // @ts-expect-error - we don't know what the client is
+-                                    await client[model[0].toLowerCase() + model.slice(1)][params.operation](params.args)
++                                    await operationClient[model[0].toLowerCase() + model.slice(1)][params.operation]({
++                                        ...(params.args ?? {}),
++                                        // (bun patch): stamp re-issued operation rewrites with a string
++                                // marker at the args root so the outermost query-stats extension can
++                                // pair the re-entrant call with the operation it rewrites (Prisma 7
++                                // strips AsyncLocalStorage context and symbol keys between extension
++                                // callbacks, so this echo is the only reliable re-entrancy signal).
++                                // The query-stats extension deletes the key at its first hop, before
++                                // any downstream extension or the query engine can see it.
++                                        __queryStatsSoftDeleteRewriteOf: initialParams.operation,
++                                    })
+                                 : await params.query(params.args);
+                             const modifyResult = (_b = modifyResultByModel[params.model || ""]) === null || _b === void 0 ? void 0 : _b[params.operation];
+                             if (!modifyResult)
+diff --git a/dist/lib/helpers/createParams.js b/dist/lib/helpers/createParams.js
+index d389df498fbac20e7e1d306d52d997339c83e656..b1fd8c77a9f152050aad2f17b78ec90e6da58f1f 100644
+--- a/dist/lib/helpers/createParams.js
++++ b/dist/lib/helpers/createParams.js
+@@ -1,11 +1,21 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.createSelectParams = exports.createIncludeParams = exports.createWhereParams = exports.createAggregateParams = exports.createCountParams = exports.createGroupByParams = exports.createFindManyParams = exports.createFindFirstOrThrowParams = exports.createFindFirstParams = exports.createFindUniqueOrThrowParams = exports.createFindUniqueParams = exports.createUpsertParams = exports.createUpdateManyParams = exports.createUpdateParams = exports.createDeleteManyParams = exports.createDeleteParams = void 0;
+-const client_1 = require("@prisma/client");
+ const nestedReads_1 = require("../utils/nestedReads");
++// (bun patch): the `prisma-client` generator no longer exposes
++// `Prisma.dmmf` on @prisma/client, so read the DMMF compat shim written by
++// this repo's `dmmfCompat` Prisma generator instead. See
++// scripts/prisma/generate-dmmf-compat.ts.
++let dmmf;
++try {
++    dmmf = require("../../../../.prisma/dmmf-compat.json");
++}
++catch (err) {
++    throw new Error("Prisma DMMF compat shim not found; run `bun prisma:sync` (or `bun prisma:generate`) first.");
++}
+ const uniqueFieldsByModel = {};
+ const uniqueIndexFieldsByModel = {};
+-client_1.Prisma.dmmf.datamodel.models.forEach((model) => {
++dmmf.datamodel.models.forEach((model) => {
+     // add unique fields derived from indexes
+     const uniqueIndexFields = [];
+     model.uniqueFields.forEach((field) => {

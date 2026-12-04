@@ -1,0 +1,104 @@
+# prisma-request-profiler
+
+See every Prisma query each GraphQL operation ran, how long each took and
+which ones ran in parallel, right in the browser. Built for finding N+1
+queries and slow resolvers in a Prisma + GraphQL Yoga + Apollo Client app.
+
+```
+Operation "OrgDashboard"   14 queries · 92 ms DB (61 ms wall) · 140 ms total
+  1  User.findUnique        ▇▇                          6 ms
+  2  Org.findUnique           ▇▇                        5 ms
+  3  License.findMany           ▇▇▇▇▇▇▇▇▇▇             38 ms
+  4  Employee.count             ▇▇▇▇                   12 ms   ← ran alongside #3
+  ...
+```
+
+## How it works
+
+1. **Collector** (`core`): an `AsyncLocalStorage` store holds one collector per
+   request, so a shared Prisma client can still attribute queries to the
+   request that ran them. Outside a request, recording is a no-op.
+2. **Prisma extension** (`prisma`): times every model operation and every raw
+   query (`$queryRaw`, `$executeRaw` and the unsafe variants), and wraps each
+   in an OpenTelemetry client span when `@opentelemetry/api` is present.
+3. **Yoga plugin** (`yoga`): gives each operation in a batched request its own
+   child collector, totals it (count, summed DB time, wall-clock DB time with
+   overlaps merged), and attaches the result to
+   `extensions.debug.queryStats` when you allow it.
+4. **Apollo link and store** (`apollo`): records each operation's lifecycle and
+   merges the server stats into a small subscribable store.
+5. **UI helpers** (`ui`): waterfall layout, a timeline chart (Recharts),
+   severity thresholds, table filtering and "debug this with AI" prompt
+   builders. Components use Tailwind class names with shadcn-style tokens
+   (`bg-muted`, `text-muted-foreground`).
+
+Optional extras: `pg` times connection checkouts from a `pg.Pool` (queueing
+vs. new-connection cost), and `namedSql` labels raw SQL so it shows up as
+`$raw (dashboardCounts)` instead of `$queryRaw`.
+
+## Use it
+
+```ts
+// prisma.ts
+import { PrismaClient } from "@prisma/client";
+import { createQueryStatsExtension } from "@brotskyllc/prisma-request-profiler/prisma";
+
+export const prisma = new PrismaClient().$extends(createQueryStatsExtension());
+```
+
+```ts
+// yoga.ts
+import { createYoga } from "graphql-yoga";
+import { createQueryStatsPlugin } from "@brotskyllc/prisma-request-profiler/yoga";
+
+export const yoga = createYoga({
+  schema,
+  plugins: [
+    createQueryStatsPlugin<MyContext>({
+      // In production, only show stats to admins: they name your models.
+      canExposeStats: (ctx) =>
+        process.env.NODE_ENV !== "production" || Boolean(ctx?.user?.isAdmin),
+      onOperationDone: (metrics) => logger.info(metrics, "GraphQL DB metrics"),
+    }),
+  ],
+});
+```
+
+To also count the queries made while building the context, wrap the handler
+in `runWithQueryStats(createQueryStatsCollector(Date.now()), handler)` and build
+the context with `runContextSetupWithStats`.
+
+```ts
+// apollo.ts (browser)
+import { ApolloLink } from "@apollo/client";
+import { createQueryStatsLink, subscribeQueryStats, getQueryStatsSnapshot } from "@brotskyllc/prisma-request-profiler/apollo";
+
+const link = ApolloLink.from([createQueryStatsLink(), httpLink].filter(Boolean));
+// Render getQueryStatsSnapshot() with the ui helpers, e.g. <QueryWaterfall entry={entry} />.
+```
+
+## Soft-delete extensions
+
+`prisma-extension-soft-delete` re-issues some operations (`findUnique` →
+`findFirst`, `delete` → `update`) from inside the original call, which would
+count one logical query twice. `patches/prisma-extension-soft-delete@2.0.1.patch`
+makes that library stamp re-issued calls with a marker the extension
+recognises, so each logical query records exactly once. Apply it with
+`bun patch` or `patch-package` if you use that library; nothing else needs it.
+
+## Prisma version
+
+Developed against Prisma 7. Uses `@prisma/client/extension` and
+`@prisma/client/runtime/client`.
+
+## Tests
+
+```bash
+bun install
+bun test
+bun run typecheck
+```
+
+## License
+
+MIT © Brotsky, LLC
