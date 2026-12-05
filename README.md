@@ -36,6 +36,14 @@ Optional extras: `pg` times connection checkouts from a `pg.Pool` (queueing
 vs. new-connection cost), and `namedSql` labels raw SQL so it shows up as
 `$raw (dashboardCounts)` instead of `$queryRaw`.
 
+## Install
+
+```sh
+npm install @brotskyllc/prisma-request-profiler
+```
+
+Compiled ESM with type declarations. Entry points: `.` (collector), `/prisma`, `/pg`, `/yoga`, `/apollo` and `/ui` (React, marked `"use client"`). Peer dependencies are optional except `@prisma/client` and `graphql`; install the ones for the entry points you use.
+
 ## Use it
 
 ```ts

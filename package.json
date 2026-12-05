@@ -4,24 +4,76 @@
   "description": "Per-request Prisma query counts and timings for GraphQL Yoga, carried to the browser in response extensions and shown as a waterfall: find N+1s and slow queries per operation.",
   "license": "MIT",
   "author": "Brotsky, LLC",
-  "type": "module",
-  "exports": {
-    ".": "./src/index.ts",
-    "./prisma": "./src/prisma/index.ts",
-    "./pg": "./src/pg/index.ts",
-    "./yoga": "./src/yoga/index.ts",
-    "./apollo": "./src/apollo/index.ts",
-    "./ui": "./src/ui/index.ts"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brotsky-LLC/prisma-request-profiler.git"
   },
-  "files": ["src", "patches", "README.md", "LICENSE"],
-  "keywords": ["prisma", "graphql", "graphql-yoga", "apollo", "n+1", "profiler", "debug", "performance"],
+  "homepage": "https://github.com/Brotsky-LLC/prisma-request-profiler#readme",
+  "bugs": {
+    "url": "https://github.com/Brotsky-LLC/prisma-request-profiler/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./prisma": {
+      "types": "./dist/prisma/index.d.ts",
+      "import": "./dist/prisma/index.js"
+    },
+    "./pg": {
+      "types": "./dist/pg/index.d.ts",
+      "import": "./dist/pg/index.js"
+    },
+    "./yoga": {
+      "types": "./dist/yoga/index.d.ts",
+      "import": "./dist/yoga/index.js"
+    },
+    "./apollo": {
+      "types": "./dist/apollo/index.d.ts",
+      "import": "./dist/apollo/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "patches",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "prisma",
+    "graphql",
+    "graphql-yoga",
+    "apollo",
+    "n+1",
+    "profiler",
+    "debug",
+    "performance"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
+    "build": "rm -rf dist && tsup",
     "test": "bun test test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run build && bun run test"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0"
   },
   "peerDependencies": {
     "@apollo/client": ">=3.8",
-    "@opentelemetry/api": "^1.9.0",
     "@prisma/client": ">=6",
     "graphql": "^16.0.0",
     "graphql-yoga": "^5.0.0",
@@ -29,11 +81,18 @@
     "recharts": ">=2"
   },
   "peerDependenciesMeta": {
-    "@apollo/client": { "optional": true },
-    "@opentelemetry/api": { "optional": true },
-    "graphql-yoga": { "optional": true },
-    "react": { "optional": true },
-    "recharts": { "optional": true }
+    "@apollo/client": {
+      "optional": true
+    },
+    "graphql-yoga": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "recharts": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@apollo/client": "^4.2.9",
@@ -46,6 +105,7 @@
     "react": "^19.2.5",
     "recharts": "^3.8.1",
     "rxjs": "^7.8.2",
+    "tsup": "8",
     "typescript": "^5.9.0"
   }
 }
