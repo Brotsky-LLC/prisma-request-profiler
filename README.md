@@ -1,5 +1,11 @@
 # prisma-request-profiler
 
+<p>
+  <a href="https://www.prlane.com/"><img src="https://www.prlane.com/brand/prlane/prlane-symbol-dark.png" alt="" height="24" align="absmiddle"> Proudly uses PRLane</a>
+  &nbsp;·&nbsp;
+  <a href="https://www.brotskydesigns.com/"><img src="https://www.brotskydesigns.com/apple-touch-icon.png" alt="" height="24" align="absmiddle"> By Brotsky, LLC</a>
+</p>
+
 See every Prisma query each GraphQL operation ran, how long each took and
 which ones ran in parallel, right in the browser. Built for finding N+1
 queries and slow resolvers in a Prisma + GraphQL Yoga + Apollo Client app.
@@ -12,6 +18,14 @@ Operation "OrgDashboard"   14 queries · 92 ms DB (61 ms wall) · 140 ms total
   4  Employee.count             ▇▇▇▇                   12 ms   ← ran alongside #3
   ...
 ```
+
+## Used by
+
+<p>
+  <a href="https://www.myguardforce.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.myguardforce.com/myguardforce-logo-dark.svg"><img src="https://www.myguardforce.com/myguardforce-logo.png" alt="" height="24" align="absmiddle"></picture> MyGuardForce</a>
+</p>
+
+MyGuardForce uses the original request profiler to inspect GraphQL operations.
 
 ## How it works
 
@@ -106,12 +120,6 @@ bun install
 bun test
 bun run typecheck
 ```
-
-## Credits
-
-Built for [MyGuardForce](https://www.myguardforce.com) and maintained by
-[Brotsky, LLC](https://www.brotskydesigns.com). Pull requests are managed with
-[PRLane](https://www.prlane.com).
 
 ## License
 
