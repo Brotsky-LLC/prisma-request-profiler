@@ -20,7 +20,7 @@ Operation "OrgDashboard"   14 queries · 92 ms DB (61 ms wall) · 140 ms total
    request that ran them. Outside a request, recording is a no-op.
 2. **Prisma extension** (`prisma`): times every model operation and every raw
    query (`$queryRaw`, `$executeRaw` and the unsafe variants), and wraps each
-   in an OpenTelemetry client span when `@opentelemetry/api` is present.
+   in an OpenTelemetry client span when an SDK has registered a tracer.
 3. **Yoga plugin** (`yoga`): gives each operation in a batched request its own
    child collector, totals it (count, summed DB time, wall-clock DB time with
    overlaps merged), and attaches the result to
@@ -96,7 +96,7 @@ recognises, so each logical query records exactly once. Apply it with
 
 ## Prisma version
 
-Developed against Prisma 7. Uses `@prisma/client/extension` and
+Requires Prisma 7. Uses `@prisma/client/extension` and
 `@prisma/client/runtime/client`.
 
 ## Tests
@@ -106,6 +106,12 @@ bun install
 bun test
 bun run typecheck
 ```
+
+## Credits
+
+Built for [MyGuardForce](https://www.myguardforce.com) and maintained by
+[Brotsky, LLC](https://www.brotskydesigns.com). Pull requests are managed with
+[PRLane](https://www.prlane.com).
 
 ## License
 
