@@ -1,4 +1,8 @@
-# prisma-request-profiler
+# Prisma Request Profiler for GraphQL Yoga and Apollo
+
+`@brotskyllc/prisma-request-profiler` attributes Prisma queries and timings to individual GraphQL operations. Use the GraphQL Yoga plugin, Apollo Client link, and optional waterfall UI to find N+1 queries and slow resolvers.
+
+[npm package](https://www.npmjs.com/package/@brotskyllc/prisma-request-profiler) · [License](./LICENSE)
 
 <p>
   <a href="https://www.prlane.com/"><img src="https://www.prlane.com/brand/prlane/prlane-symbol-dark.png" alt="" height="24" align="absmiddle"> Proudly uses PRLane</a>
@@ -120,6 +124,12 @@ bun install
 bun test
 bun run typecheck
 ```
+
+## Frequently asked questions
+
+### How are parallel queries counted?
+
+The profiler reports both summed database time and elapsed database time with overlapping query windows merged. Use both values to distinguish database work from elapsed database time.
 
 ## License
 
