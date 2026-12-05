@@ -1,6 +1,6 @@
 {
   "name": "@brotskyllc/prisma-request-profiler",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Per-request Prisma query counts and timings for GraphQL Yoga, carried to the browser in response extensions and shown as a waterfall: find N+1s and slow queries per operation.",
   "license": "MIT",
   "author": "Brotsky, LLC",
