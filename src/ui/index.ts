@@ -10,3 +10,8 @@ export * from "./queryStatsTimeseries";
 export * from "./queryWaterfallLayout";
 export * from "./setupStepLabels";
 export * from "./useNow";
+export * from "./DebugWithAiButton";
+export * from "./formatAgo";
+export * from "./MetricPill";
+export * from "./QueryStatsPanel";
+export * from "./QueryStatsTable";
