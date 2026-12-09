@@ -103,6 +103,37 @@ const link = ApolloLink.from([createQueryStatsLink(), httpLink].filter(Boolean))
 // Render getQueryStatsSnapshot() with the ui helpers, e.g. <QueryWaterfall entry={entry} />.
 ```
 
+## Ready-made panel
+
+`QueryStatsPanel` renders the whole DB Queries view: a DB load timeline, a
+searchable and sortable table of operations with filters for status, severity
+and type, a per-query waterfall when you expand a row, and "Debug with AI"
+buttons that copy an optimization prompt. Nothing is sent anywhere.
+
+```tsx
+import { QueryStatsPanel } from "@brotskyllc/prisma-request-profiler/ui";
+
+<QueryStatsPanel onPromptCopied={() => toast("Prompt copied")} />
+```
+
+To add it to a dev toolbar, `@brotskyllc/prisma-request-profiler/panel`
+exports `queryStatsPanel()`, which returns `{ id, title, render }`. It plugs
+straight into `@brotskyllc/debug-bar` and is easy to wrap for other toolbars.
+
+```tsx
+import { queryStatsPanel } from "@brotskyllc/prisma-request-profiler/panel";
+
+<DebugBar panels={[queryStatsPanel()]} canAccess={isAdmin} />
+```
+
+The panel shows an empty list when rendered on the server, so one visitor's
+operations never end up in another visitor's HTML. The live feed fills in
+after hydration. Options: `title`, `hideTimeline` (skips Recharts),
+`hideDebugWithAi` and `onPromptCopied`.
+
+If you use Tailwind, add the package to your content sources (for Tailwind 4,
+`@source "../node_modules/@brotskyllc/prisma-request-profiler/dist";`).
+
 ## Soft-delete extensions
 
 `prisma-extension-soft-delete` re-issues some operations (`findUnique` →

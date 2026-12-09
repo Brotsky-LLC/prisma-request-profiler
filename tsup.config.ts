@@ -22,7 +22,7 @@ export default defineConfig([
   {
     // React components: keep them a client boundary for the Next.js App Router.
     ...shared,
-    entry: { "ui/index": "src/ui/index.ts" },
+    entry: { "ui/index": "src/ui/index.ts", "panel/index": "src/panel/index.ts" },
     banner: { js: '"use client";' },
     splitting: false,
   },
