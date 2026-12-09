@@ -1,6 +1,6 @@
 {
   "name": "@brotskyllc/prisma-request-profiler",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Per-request Prisma query counts and timings for GraphQL Yoga, carried to the browser in response extensions and shown as a waterfall: find N+1s and slow queries per operation.",
   "license": "MIT",
   "author": "Brotsky, LLC",
@@ -18,31 +18,45 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./prisma": {
       "types": "./dist/prisma/index.d.ts",
-      "import": "./dist/prisma/index.js"
+      "import": "./dist/prisma/index.js",
+      "require": "./dist/prisma/index.js",
+      "default": "./dist/prisma/index.js"
     },
     "./pg": {
       "types": "./dist/pg/index.d.ts",
-      "import": "./dist/pg/index.js"
+      "import": "./dist/pg/index.js",
+      "require": "./dist/pg/index.js",
+      "default": "./dist/pg/index.js"
     },
     "./yoga": {
       "types": "./dist/yoga/index.d.ts",
-      "import": "./dist/yoga/index.js"
+      "import": "./dist/yoga/index.js",
+      "require": "./dist/yoga/index.js",
+      "default": "./dist/yoga/index.js"
     },
     "./apollo": {
       "types": "./dist/apollo/index.d.ts",
-      "import": "./dist/apollo/index.js"
+      "import": "./dist/apollo/index.js",
+      "require": "./dist/apollo/index.js",
+      "default": "./dist/apollo/index.js"
     },
     "./ui": {
       "types": "./dist/ui/index.d.ts",
-      "import": "./dist/ui/index.js"
+      "import": "./dist/ui/index.js",
+      "require": "./dist/ui/index.js",
+      "default": "./dist/ui/index.js"
     },
     "./panel": {
       "types": "./dist/panel/index.d.ts",
-      "import": "./dist/panel/index.js"
+      "import": "./dist/panel/index.js",
+      "require": "./dist/panel/index.js",
+      "default": "./dist/panel/index.js"
     },
     "./package.json": "./package.json"
   },

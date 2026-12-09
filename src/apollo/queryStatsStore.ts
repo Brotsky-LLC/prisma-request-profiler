@@ -119,12 +119,31 @@ export type QueryStatsResolveInput = {
 
 const MAX_ENTRIES = 50;
 
-let entries: QueryStatsEntry[] = [];
-let nextId = 1;
-const listeners = new Set<() => void>();
+type QueryStatsStoreState = {
+  entries: QueryStatsEntry[];
+  nextId: number;
+  listeners: Set<() => void>;
+};
+
+const STORE_KEY = Symbol.for("@brotskyllc/prisma-request-profiler/queryStatsStore");
+
+/**
+ * The store lives on `globalThis`, not in module scope. The `./apollo` entry
+ * (where the link writes) and the `./ui` and `./panel` entries (where the panel
+ * reads) are separate bundles, and an app can also end up with two copies of
+ * the package. Module-scope state would give each copy its own empty store, so
+ * the panel would never see what the link recorded.
+ */
+const readStore = (): QueryStatsStoreState => {
+  const holder = globalThis as typeof globalThis & {
+    [STORE_KEY]?: QueryStatsStoreState;
+  };
+  holder[STORE_KEY] ??= { entries: [], nextId: 1, listeners: new Set() };
+  return holder[STORE_KEY];
+};
 
 const emit = () => {
-  for (const listener of listeners) listener();
+  for (const listener of readStore().listeners) listener();
 };
 
 /**
@@ -133,7 +152,8 @@ const emit = () => {
  * settle it via {@link resolveQueryStats}.
  */
 export const beginQueryStats = (input: QueryStatsBeginInput): number => {
-  const id = nextId++;
+  const store = readStore();
+  const id = store.nextId++;
   const entry: QueryStatsEntry = {
     id,
     operationName: input.operationName,
@@ -147,7 +167,7 @@ export const beginQueryStats = (input: QueryStatsBeginInput): number => {
     variables: input.variables,
     at: Date.now(),
   };
-  entries = [entry, ...entries].slice(0, MAX_ENTRIES);
+  store.entries = [entry, ...store.entries].slice(0, MAX_ENTRIES);
   emit();
   return id;
 };
@@ -161,8 +181,9 @@ export const resolveQueryStats = (
   id: number,
   patch: QueryStatsResolveInput
 ): void => {
+  const store = readStore();
   let changed = false;
-  entries = entries.map((entry) => {
+  store.entries = store.entries.map((entry) => {
     if (entry.id !== id) return entry;
     changed = true;
     return {
@@ -184,12 +205,13 @@ export const resolveQueryStats = (
 
 /** Clear all captured entries. */
 export const clearQueryStats = (): void => {
-  entries = [];
+  readStore().entries = [];
   emit();
 };
 
 /** Subscribe to changes; returns an unsubscribe fn (for `useSyncExternalStore`). */
 export const subscribeQueryStats = (listener: () => void): (() => void) => {
+  const { listeners } = readStore();
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -197,4 +219,5 @@ export const subscribeQueryStats = (listener: () => void): (() => void) => {
 };
 
 /** Current snapshot (stable reference between changes). */
-export const getQueryStatsSnapshot = (): QueryStatsEntry[] => entries;
+export const getQueryStatsSnapshot = (): QueryStatsEntry[] =>
+  readStore().entries;
