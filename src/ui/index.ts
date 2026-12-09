@@ -15,3 +15,4 @@ export * from "./formatAgo";
 export * from "./MetricPill";
 export * from "./QueryStatsPanel";
 export * from "./QueryStatsTable";
+export { SortOrder } from "../util/format";
